@@ -75,7 +75,7 @@ class _SplashScreenDarkState extends State<SplashScreenDark>
           MaterialPageRoute(builder: (_) => const LoginScreenDark()),
         );
       }
-    } catch (e, stack) {
+    } catch (e) {
       if (mounted && context.mounted) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
@@ -86,7 +86,7 @@ class _SplashScreenDarkState extends State<SplashScreenDark>
                   children: [
                     const Icon(Icons.error_outline, size: 64, color: Colors.red),
                     const SizedBox(height: 16),
-                    Text('Error: $e', style: const TextStyle(color: Colors.red)),
+                    Text('خطأ: $e', style: const TextStyle(color: Colors.red)),
                   ],
                 ),
               ),
@@ -130,25 +130,12 @@ class _SplashScreenDarkState extends State<SplashScreenDark>
 
                   // App Name
                   const Text(
-                    "Social Connect",
+                    "أمة واحدة",
                     style: TextStyle(
                       color: AppThemeDark.textPrimary,
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1,
-                    ),
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  // Tagline
-                  const Text(
-                    "Dark Edition",
-                    style: TextStyle(
-                      color: AppThemeDark.textSecondary,
-                      fontSize: 16,
-                      letterSpacing: 2,
-                      fontWeight: FontWeight.w300,
                     ),
                   ),
 

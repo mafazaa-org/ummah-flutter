@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../theme/app_theme_dark.dart';
 import '../constants/app_colors.dart';
 import '../constants/figma_style.dart';
 import '../widgets/story_circle.dart';
@@ -184,7 +183,7 @@ class _ExploreScreenDarkState extends State<ExploreScreenDark> {
                         ),
                         const Expanded(
                           child: Text(
-                            "Explore",
+                            "الرئيسية",
                             style: TextStyle(
                               color: FigmaStyle.textPrimary,
                               fontSize: 24,
@@ -328,7 +327,7 @@ class _ExploreScreenDarkState extends State<ExploreScreenDark> {
                             userAvatar: author['avatar'] ?? '',
                             userName: author['firstName'] != null && author['lastName'] != null
                                 ? '${author['firstName']} ${author['lastName']}'
-                                : author['username'] ?? 'User',
+                                : author['username'] ?? 'مستخدم',
                             userHandle: '@${author['username'] ?? 'user'}',
                             postText: post['content'] ?? '',
                             postImage: mediaUrl,
@@ -411,7 +410,7 @@ class _ExploreScreenDarkState extends State<ExploreScreenDark> {
     final authService = Provider.of<AuthService>(context, listen: false);
     final user = authService.user;
     final userId = IdHelper.safeIdToString(user?['_id']);
-    final username = user?['username'] ?? 'User';
+    final username = user?['username'] ?? 'مستخدم';
     final email = user?['email'] ?? '';
     final avatar = user?['avatar'] ?? '';
 

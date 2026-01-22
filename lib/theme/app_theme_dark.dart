@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Social Connect - Dark Edition Theme
+/// أمة واحدة - Dark Edition Theme
 /// Professional dark theme with Indigo/Purple color scheme
 class AppThemeDark {
   // Brand Colors - Dark Edition

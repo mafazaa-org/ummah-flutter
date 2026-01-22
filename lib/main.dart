@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'services/auth_service.dart';
-import 'screens/splash_screen_dark.dart';
+import 'screens/calculator_screen.dart';
 import 'theme/app_theme_dark.dart';
 
 void main() async {
@@ -44,15 +44,15 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-        title: 'Social Connect - Dark Edition',
+        title: 'أمة واحدة',
         debugShowCheckedModeBanner: false,
         theme: AppThemeDark.theme, // Using the new dark theme
         themeMode: ThemeMode.dark, // Always dark mode
         home: Builder(
           builder: (context) {
             try {
-              return const SplashScreenDark();
-            } catch (e, stack) {
+              return const CalculatorScreen();
+            } catch (e) {
               return Scaffold(
                 body: Center(
                   child: Column(
