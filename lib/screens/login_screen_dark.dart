@@ -4,6 +4,7 @@ import '../services/auth_service.dart';
 import '../theme/app_theme_dark.dart';
 import '../constants/figma_style.dart';
 import 'main_screen_dark.dart';
+import 'register_screen_dark.dart';
 
 /// Login Screen - Dark Edition
 class LoginScreenDark extends StatefulWidget {
@@ -207,7 +208,26 @@ class _LoginScreenDarkState extends State<LoginScreenDark> {
                       ),
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 16),
+
+                    // Create Account Button
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const RegisterScreenDark()),
+                        );
+                      },
+                      child: const Text(
+                        'إنشاء حساب جديد',
+                        style: TextStyle(
+                          color: AppThemeDark.primaryIndigo,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
 
                     // Help Text
                     Text(

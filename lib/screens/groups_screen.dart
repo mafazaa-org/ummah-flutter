@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/api_service.dart';
+import '../services/auth_service.dart';
 import '../utils/id_helper.dart';
 import '../theme/app_theme_dark.dart';
 import 'create_group_screen.dart';
@@ -26,7 +28,11 @@ class _GroupsScreenState extends State<GroupsScreen> {
   Future<void> _loadGroups() async {
     setState(() => _isLoading = true);
     try {
-      final endpoint = _selectedTab == 0 ? '/groups?limit=50' : '/groups/my-groups';
+      final authService = Provider.of<AuthService>(context, listen: false);
+      // Guests can only see public groups, not their own groups
+      final endpoint = (_selectedTab == 1 && !authService.isAuthenticated)
+          ? '/groups?limit=50' // Fallback to all groups for guests
+          : (_selectedTab == 0 ? '/groups?limit=50' : '/groups/my-groups');
       final response = await ApiService.get(endpoint);
       setState(() {
         _groups = response['data'] ?? [];
@@ -34,7 +40,9 @@ class _GroupsScreenState extends State<GroupsScreen> {
       });
     } catch (e) {
       setState(() => _isLoading = false);
-      if (mounted) {
+      // Don't show error for guests, just show empty list
+      final authService = Provider.of<AuthService>(context, listen: false);
+      if (mounted && authService.isAuthenticated) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('خطأ في تحميل التكتلات: $e')),
         );
@@ -106,6 +114,16 @@ class _GroupsScreenState extends State<GroupsScreen> {
                 Expanded(
                   child: InkWell(
                     onTap: () {
+                      final authService = Provider.of<AuthService>(context, listen: false);
+                      if (!authService.isAuthenticated) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('يرجى تسجيل الدخول لعرض تكتلاتك'),
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                        return;
+                      }
                       setState(() => _selectedTab = 1);
                       _loadGroups();
                     },
@@ -279,7 +297,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                     },
                   ),
       ),
-      floatingActionButton: Container(
+      floatingActionButton: Provider.of<AuthService>(context).isAuthenticated ? Container(
         decoration: BoxDecoration(
           gradient: AppThemeDark.primaryGradient,
           shape: BoxShape.circle,
@@ -298,7 +316,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
           elevation: 0,
           child: const Icon(Icons.add_rounded, color: Colors.white, size: 32),
         ),
-      ),
+      ) : null,
     );
   }
 }

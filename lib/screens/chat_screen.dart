@@ -49,7 +49,7 @@ class _ChatScreenState extends State<ChatScreen> {
         final message = IdHelper.safeMap(data);
         if (IdHelper.safeIdToString(message['conversation']) == widget.conversationId) {
           setState(() {
-            _messages.insert(0, message);
+            _messages.add(message); // Add new messages at the end (bottom)
           });
           _scrollToBottom();
         }
@@ -71,7 +71,8 @@ class _ChatScreenState extends State<ChatScreen> {
         '/messages/conversations/${widget.conversationId}/messages?limit=50',
       );
       setState(() {
-        _messages = (response['data'] ?? []).reversed.toList();
+        // Messages should be in chronological order (oldest first, newest last)
+        _messages = List<dynamic>.from(response['data'] ?? []);
         _isLoading = false;
       });
       _scrollToBottom();
@@ -190,10 +191,13 @@ class _ChatScreenState extends State<ChatScreen> {
                         )
                       : ListView.builder(
                           controller: _scrollController,
+                          reverse: true, // Reverse list so newest messages appear at bottom
                           padding: const EdgeInsets.all(12),
                           itemCount: _messages.length,
                           itemBuilder: (context, index) {
-                            final message = _messages[index];
+                            // Reverse index to show newest at bottom
+                            final reversedIndex = _messages.length - 1 - index;
+                            final message = _messages[reversedIndex];
                             final messageMap = IdHelper.safeMap(message);
                             final sender = IdHelper.safeMap(messageMap['sender']);
                             final senderId = IdHelper.safeIdToString(sender['_id']) ??
@@ -237,7 +241,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                     Text(
                                       messageMap['content']?.toString() ?? '',
                                       style: TextStyle(
-                                        color: isMe ? Colors.white : FigmaStyle.textPrimary,
+                                        color: isMe ? Colors.white : Colors.black87,
                                         fontSize: 15,
                                         height: 1.3,
                                         fontFamily: FigmaStyle.fontFamily,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../constants/figma_style.dart';
 
 /// Post Card Widget (Figma-aligned visuals for Explore feed).
@@ -19,6 +20,8 @@ class PostCardDark extends StatelessWidget {
   final VoidCallback onBookmark;
   final VoidCallback onRepost;
   final VoidCallback onProfileTap;
+  final String? postId; // For copy link functionality
+  final String? groupName; // Group name if post is from a group
 
   const PostCardDark({
     Key? key,
@@ -38,6 +41,8 @@ class PostCardDark extends StatelessWidget {
     required this.onBookmark,
     required this.onRepost,
     required this.onProfileTap,
+    this.postId,
+    this.groupName,
   }) : super(key: key);
 
   @override
@@ -104,6 +109,42 @@ class PostCardDark extends StatelessWidget {
                     ],
                   ),
                 ),
+                // Group name badge if post is from a group
+                if (groupName != null && groupName!.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: FigmaStyle.primary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(FigmaStyle.radiusSmall),
+                      border: Border.all(
+                        color: FigmaStyle.primary.withOpacity(0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.groups,
+                          size: 14,
+                          color: FigmaStyle.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          groupName!,
+                          style: const TextStyle(
+                            color: FigmaStyle.primary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: FigmaStyle.fontFamily,
+                            fontFamilyFallback: FigmaStyle.fontFamilyFallback,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(width: 8),
                 SizedBox(
                   width: 32,
@@ -113,28 +154,32 @@ class PostCardDark extends StatelessWidget {
                     onSelected: (value) {
                       // Handle menu item selection
                       switch (value) {
-                        case 'report':
-                          // TODO: Implement report functionality
-                          break;
                         case 'hide':
-                          // TODO: Implement hide post functionality
+                          // TODO: Hide post functionality not implemented yet
+                          // Need to add API endpoint for hiding posts or store hidden posts locally
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('سيتم إضافة خاصية إخفاء المنشور قريباً'),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
                           break;
                         case 'copy_link':
-                          // TODO: Implement copy link functionality
+                          // Copy link functionality
+                          if (postId != null) {
+                            final link = 'https://ummah.app/post/$postId';
+                            Clipboard.setData(ClipboardData(text: link));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('تم نسخ الرابط'),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          }
                           break;
                       }
                     },
                     itemBuilder: (BuildContext context) => [
-                      const PopupMenuItem<String>(
-                        value: 'report',
-                        child: Row(
-                          children: [
-                            Icon(Icons.report, size: 18),
-                            SizedBox(width: 8),
-                            Text('الإبلاغ عن المنشور'),
-                          ],
-                        ),
-                      ),
                       const PopupMenuItem<String>(
                         value: 'hide',
                         child: Row(

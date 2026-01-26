@@ -44,7 +44,7 @@ class _ExploreScreenDarkState extends State<ExploreScreenDark> {
 
   Future<void> _checkAuthAndLoad() async {
     final authService = Provider.of<AuthService>(context, listen: false);
-    if (!authService.isAuthenticated) {
+    if (!authService.isGuestOrAuthenticated) {
       if (mounted) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => const LoginScreenDark()),
@@ -53,7 +53,9 @@ class _ExploreScreenDarkState extends State<ExploreScreenDark> {
       return;
     }
 
-    _loadUser();
+    if (authService.isAuthenticated) {
+      _loadUser();
+    }
     _loadPosts();
     _loadStories();
   }
@@ -96,6 +98,16 @@ class _ExploreScreenDarkState extends State<ExploreScreenDark> {
   }
 
   Future<void> _likePost(String postId) async {
+    final authService = Provider.of<AuthService>(context, listen: false);
+    if (!authService.canInteract()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('يرجى تسجيل الدخول للتفاعل مع المنشورات')),
+        );
+      }
+      return;
+    }
+
     try {
       await ApiService.post('/posts/$postId/like', {});
       _loadPosts();
@@ -109,6 +121,16 @@ class _ExploreScreenDarkState extends State<ExploreScreenDark> {
   }
 
   Future<void> _repost(String postId) async {
+    final authService = Provider.of<AuthService>(context, listen: false);
+    if (!authService.canInteract()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('يرجى تسجيل الدخول لإعادة النشر')),
+        );
+      }
+      return;
+    }
+
     try {
       await ApiService.post('/posts/$postId/repost', {
         'additionalContent': '',
@@ -135,8 +157,8 @@ class _ExploreScreenDarkState extends State<ExploreScreenDark> {
   Widget build(BuildContext context) {
     final authService = Provider.of<AuthService>(context);
 
-    // Redirect to login if not authenticated
-    if (!authService.isAuthenticated) {
+    // Redirect to login if not guest or authenticated
+    if (!authService.isGuestOrAuthenticated) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           Navigator.of(context).pushReplacement(
@@ -323,6 +345,16 @@ class _ExploreScreenDarkState extends State<ExploreScreenDark> {
                           mediaUrl = post['mediaUrl'].toString();
                         }
 
+                        // Get group name if post is from a group
+                        String? groupName;
+                        if (post['group'] != null) {
+                          if (post['group'] is Map) {
+                            groupName = post['group']['name']?.toString();
+                          } else if (post['groupName'] != null) {
+                            groupName = post['groupName'].toString();
+                          }
+                        }
+
                           return PostCardDark(
                             userAvatar: author['avatar'] ?? '',
                             userName: author['firstName'] != null && author['lastName'] != null
@@ -337,8 +369,17 @@ class _ExploreScreenDarkState extends State<ExploreScreenDark> {
                             isBookmarked: false,
                             isRepost: post['isRepost'] ?? false,
                             originalPost: post['originalPost'],
+                            postId: postId,
+                            groupName: groupName,
                             onLike: () => _likePost(postId),
                             onComment: () {
+                              final authService = Provider.of<AuthService>(context, listen: false);
+                              if (!authService.canInteract()) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('يرجى تسجيل الدخول لعرض التعليقات')),
+                                );
+                                return;
+                              }
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (_) => CommentsScreen(
@@ -348,6 +389,8 @@ class _ExploreScreenDarkState extends State<ExploreScreenDark> {
                                 ),
                               );
                             },
+                            // TODO: Bookmark functionality not implemented yet
+                            // Need to add API endpoint for bookmarking posts
                             onBookmark: () {},
                             onRepost: () => _repost(postId),
                             onProfileTap: () {
@@ -379,27 +422,41 @@ class _ExploreScreenDarkState extends State<ExploreScreenDark> {
       // Floating Action Button
       floatingActionButton: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: <Color>[
-              FigmaStyle.primary,
-              FigmaStyle.primary.withOpacity(0.75),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: authService.isAuthenticated
+              ? LinearGradient(
+                  colors: <Color>[
+                    FigmaStyle.primary,
+                    FigmaStyle.primary.withOpacity(0.75),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
+          color: authService.isAuthenticated ? null : Colors.grey.withOpacity(0.5),
           shape: BoxShape.circle,
           boxShadow: FigmaStyle.cardShadow,
         ),
         child: FloatingActionButton(
           heroTag: 'explore_fab', // Avoid duplicate hero tags
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const CreatePostScreen()),
-            ).then((_) => _loadPosts());
-          },
+          onPressed: authService.isAuthenticated
+              ? () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const CreatePostScreen()),
+                  ).then((_) => _loadPosts());
+                }
+              : () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('يرجى تسجيل الدخول لإنشاء منشور جديد'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                },
           backgroundColor: Colors.transparent,
           elevation: 0,
-          child: const Icon(Icons.add, size: 32, color: Colors.white),
+          child: authService.isAuthenticated
+              ? const Icon(Icons.add, size: 32, color: Colors.white)
+              : const Icon(Icons.add, size: 32, color: Colors.white70),
         ),
       ),
     );

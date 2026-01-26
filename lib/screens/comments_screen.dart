@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/api_service.dart';
+import '../services/auth_service.dart';
 import '../utils/id_helper.dart';
 import '../theme/app_theme_dark.dart';
 
@@ -59,6 +61,19 @@ class _CommentsScreenState extends State<CommentsScreen> {
   Future<void> _addComment() async {
     if (_commentController.text.trim().isEmpty) return;
 
+    final authService = Provider.of<AuthService>(context, listen: false);
+    if (!authService.canInteract()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('يرجى تسجيل الدخول لإضافة تعليق'),
+            backgroundColor: AppThemeDark.dangerRed,
+          ),
+        );
+      }
+      return;
+    }
+
     try {
       await ApiService.post('/comments', {
         'postId': widget.postId,
@@ -79,6 +94,19 @@ class _CommentsScreenState extends State<CommentsScreen> {
   }
 
   Future<void> _likeComment(String commentId) async {
+    final authService = Provider.of<AuthService>(context, listen: false);
+    if (!authService.canInteract()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('يرجى تسجيل الدخول للتفاعل مع التعليقات'),
+            backgroundColor: AppThemeDark.dangerRed,
+          ),
+        );
+      }
+      return;
+    }
+
     try {
       await ApiService.post('/comments/$commentId/like', {});
       _loadComments();
@@ -96,6 +124,8 @@ class _CommentsScreenState extends State<CommentsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final authService = Provider.of<AuthService>(context);
+
     return Scaffold(
       backgroundColor: AppThemeDark.backgroundMain,
       appBar: AppBar(
@@ -234,7 +264,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                                     Row(
                                       children: [
                                         InkWell(
-                                          onTap: () => _likeComment(commentId),
+                                          onTap: authService.canInteract() ? () => _likeComment(commentId) : null,
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
@@ -264,51 +294,52 @@ class _CommentsScreenState extends State<CommentsScreen> {
                         ),
                       ),
           ),
-          // إضافة تعليق
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppThemeDark.surfaceCard,
-              border: Border(
-                top: BorderSide(color: AppThemeDark.borderColor),
+          // إضافة تعليق (مخفي للضيوف)
+          if (authService.canInteract())
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppThemeDark.surfaceCard,
+                border: Border(
+                  top: BorderSide(color: AppThemeDark.borderColor),
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _commentController,
-                    style: const TextStyle(color: AppThemeDark.textPrimary),
-                    decoration: InputDecoration(
-                      hintText: 'اكتب تعليق...',
-                      hintStyle: const TextStyle(color: AppThemeDark.textSecondary),
-                      filled: true,
-                      fillColor: AppThemeDark.backgroundMain,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: const BorderSide(color: AppThemeDark.borderColor),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _commentController,
+                      style: const TextStyle(color: AppThemeDark.textPrimary),
+                      decoration: InputDecoration(
+                        hintText: 'اكتب تعليق...',
+                        hintStyle: const TextStyle(color: AppThemeDark.textSecondary),
+                        filled: true,
+                        fillColor: AppThemeDark.backgroundMain,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: const BorderSide(color: AppThemeDark.borderColor),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: const BorderSide(color: AppThemeDark.borderColor),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: const BorderSide(color: AppThemeDark.primaryIndigo, width: 2),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: const BorderSide(color: AppThemeDark.borderColor),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: const BorderSide(color: AppThemeDark.primaryIndigo, width: 2),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                IconButton(
-                  icon: const Icon(Icons.send),
-                  onPressed: _addComment,
-                  color: AppThemeDark.primaryIndigo,
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  IconButton(
+                    icon: const Icon(Icons.send),
+                    onPressed: _addComment,
+                    color: AppThemeDark.primaryIndigo,
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

@@ -154,66 +154,85 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       body: Container(
         decoration: const BoxDecoration(gradient: FigmaStyle.backgroundGradient),
-        child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : !_hasSearched
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.search,
-                          size: 80,
-                          color: FigmaStyle.textSecondary.withOpacity(0.4),
-                        ),
-                        const SizedBox(height: 20),
-                        Text(
-                          'ابحث عن مستخدمين',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: FigmaStyle.textPrimary,
-                            fontFamily: FigmaStyle.fontFamily,
-                            fontFamilyFallback: FigmaStyle.fontFamilyFallback,
+        child: RefreshIndicator(
+          onRefresh: () async {
+            if (_searchController.text.isNotEmpty) {
+              await _searchUsers(_searchController.text);
+            }
+          },
+          color: FigmaStyle.primary,
+          child: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : !_hasSearched
+                  ? SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: SizedBox(
+                        height: MediaQuery.of(context).size.height - 200,
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.search,
+                                size: 80,
+                                color: FigmaStyle.textSecondary.withOpacity(0.4),
+                              ),
+                              const SizedBox(height: 20),
+                              Text(
+                                'ابحث عن مستخدمين',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  color: FigmaStyle.textPrimary,
+                                  fontFamily: FigmaStyle.fontFamily,
+                                  fontFamilyFallback: FigmaStyle.fontFamilyFallback,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                'اكتب اسم المستخدم أو البريد الإلكتروني',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: FigmaStyle.textSecondary,
+                                  fontFamily: FigmaStyle.fontFamily,
+                                  fontFamilyFallback: FigmaStyle.fontFamilyFallback,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        Text(
-                          'اكتب اسم المستخدم أو البريد الإلكتروني',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: FigmaStyle.textSecondary,
-                            fontFamily: FigmaStyle.fontFamily,
-                            fontFamilyFallback: FigmaStyle.fontFamilyFallback,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : _users.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.person_search,
-                              size: 60,
-                              color: FigmaStyle.textSecondary.withOpacity(0.5),
-                            ),
-                            const SizedBox(height: 20),
-                            Text(
-                              'لا توجد نتائج',
-                              style: TextStyle(
-                                fontSize: 18,
-                                color: FigmaStyle.textPrimary,
-                                fontFamily: FigmaStyle.fontFamily,
-                                fontFamilyFallback: FigmaStyle.fontFamilyFallback,
+                      ),
+                    )
+                  : _users.isEmpty
+                      ? SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          child: SizedBox(
+                            height: MediaQuery.of(context).size.height - 200,
+                            child: Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.person_search,
+                                    size: 60,
+                                    color: FigmaStyle.textSecondary.withOpacity(0.5),
+                                  ),
+                                  const SizedBox(height: 20),
+                                  Text(
+                                    'لا توجد نتائج',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      color: FigmaStyle.textPrimary,
+                                      fontFamily: FigmaStyle.fontFamily,
+                                      fontFamilyFallback: FigmaStyle.fontFamilyFallback,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(12),
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(12),
                       itemCount: _users.length,
                       itemBuilder: (context, index) {
                         final user = _users[index];
@@ -343,6 +362,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         );
                       },
                     ),
+        ),
       ),
     );
   }

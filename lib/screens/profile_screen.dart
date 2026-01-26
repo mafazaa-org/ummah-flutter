@@ -8,6 +8,7 @@ import '../components/post_card.dart'; // Added
 import '../theme/app_theme_dark.dart';
 import 'friend_requests_screen.dart';
 import 'profile_edit_screen.dart';
+import 'comments_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   final String? userId;
@@ -434,21 +435,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       body: Container(
         decoration: const BoxDecoration(gradient: FigmaStyle.backgroundGradient),
-        child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : _user == null
-                ? const Center(
-                    child: Text(
-                      'المستخدم غير موجود',
-                      style: TextStyle(
-                        color: FigmaStyle.textPrimary,
-                        fontFamily: FigmaStyle.fontFamily,
-                        fontFamilyFallback: FigmaStyle.fontFamilyFallback,
+        child: RefreshIndicator(
+          onRefresh: _loadProfile,
+          color: FigmaStyle.primary,
+          child: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _user == null
+                  ? SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: SizedBox(
+                        height: MediaQuery.of(context).size.height - 200,
+                        child: const Center(
+                          child: Text(
+                            'المستخدم غير موجود',
+                            style: TextStyle(
+                              color: FigmaStyle.textPrimary,
+                              fontFamily: FigmaStyle.fontFamily,
+                              fontFamilyFallback: FigmaStyle.fontFamilyFallback,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  )
-                : SingleChildScrollView(
-                    child: Column(
+                    )
+                  : SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: Column(
                       children: [
                       // Header
                       Container(
@@ -689,7 +700,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           isPinned: true,
                           showFullContent: false,
                           onLike: () => _likePost(IdHelper.safeIdToString(post['_id'] ?? post['id'])),
-                          onComment: () {},
+                          onComment: () {
+                            final postId = IdHelper.safeIdToString(post['_id'] ?? post['id']);
+                            final postContent = post['content']?.toString() ?? '';
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => CommentsScreen(
+                                  postId: postId,
+                                  postContent: postContent,
+                                ),
+                              ),
+                            ).then((_) => _loadProfile());
+                          },
                           onPin: _isCurrentUser ? () => _unpinPost(IdHelper.safeIdToString(post['_id'] ?? post['id'])) : null,
                         )).toList()),
 
@@ -724,7 +746,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   post: post,
                                   showFullContent: false,
                                   onLike: () => _likePost(IdHelper.safeIdToString(post['_id'] ?? post['id'])),
-                                  onComment: () {},
+                                  onComment: () {
+                                    final postId = IdHelper.safeIdToString(post['_id'] ?? post['id']);
+                                    final postContent = post['content']?.toString() ?? '';
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => CommentsScreen(
+                                          postId: postId,
+                                          postContent: postContent,
+                                        ),
+                                      ),
+                                    ).then((_) => _loadProfile());
+                                  },
                                   onPin: _isCurrentUser ? () => _pinPost(IdHelper.safeIdToString(post['_id'] ?? post['id'])) : null,
                                 );
                               },
@@ -732,6 +765,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                   ),
                 ),
+        ),
       ),
     );
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/api_service.dart';
+import '../services/auth_service.dart';
 import '../utils/id_helper.dart';
 import 'create_story_screen.dart';
 import 'view_story_screen.dart';
@@ -205,7 +207,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
                       },
                     ),
             ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: Provider.of<AuthService>(context).isAuthenticated ? FloatingActionButton(
         heroTag: 'stories_fab',
         onPressed: () {
           Navigator.of(context)
@@ -217,7 +219,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
               .then((_) => _loadStories());
         },
         child: const Icon(Icons.add),
-      ),
+      ) : null,
     );
   }
 

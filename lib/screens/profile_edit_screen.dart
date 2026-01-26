@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -47,8 +48,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         return;
       }
 
+      final baseUrl = kIsWeb ? 'http://localhost:3000/api' : 'http://192.168.1.15:3000/api';
       final response = await http.get(
-        Uri.parse('http://192.168.1.15:3000/api/auth/profile'),
+        Uri.parse('$baseUrl/auth/profile'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -112,9 +114,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         throw Exception('لم يتم العثور على رمز المصادقة');
       }
 
+      final baseUrl = kIsWeb ? 'http://localhost:3000/api' : 'http://192.168.1.15:3000/api';
       var request = http.MultipartRequest(
         'PATCH',
-        Uri.parse('http://192.168.1.15:3000/api/auth/profile'),
+        Uri.parse('$baseUrl/auth/profile'),
       );
 
       request.headers['Authorization'] = 'Bearer $token';
@@ -179,7 +182,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                 : (_currentAvatarUrl != null && _currentAvatarUrl!.isNotEmpty
                     ? ClipOval(
                         child: Image.network(
-                          'http://192.168.1.15:3000$_currentAvatarUrl',
+                          '${kIsWeb ? 'http://localhost:3000' : 'http://192.168.1.15:3000'}$_currentAvatarUrl',
                           width: 120,
                           height: 120,
                           fit: BoxFit.cover,

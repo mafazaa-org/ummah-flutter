@@ -108,13 +108,13 @@ class PostCard extends StatelessWidget {
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: AppThemeDark.textPrimary,
+                          color: Colors.black87,
                         ),
                       ),
                       Text(
                         _formatDate(createdAt),
                         style: const TextStyle(
-                          color: AppThemeDark.textSecondary,
+                          color: Colors.black54,
                           fontSize: 12,
                         ),
                       ),
@@ -180,7 +180,7 @@ class PostCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 14,
                   height: 1.5,
-                  color: AppThemeDark.textPrimary,
+                  color: Colors.black87,
                 ),
               ),
 

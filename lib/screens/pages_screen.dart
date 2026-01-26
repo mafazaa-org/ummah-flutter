@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/api_service.dart';
+import '../services/auth_service.dart';
 import '../utils/id_helper.dart';
 import '../theme/app_theme_dark.dart';
 import 'create_page_screen.dart';
@@ -294,7 +296,7 @@ class _PagesScreenState extends State<PagesScreen> {
                     },
                   ),
       ),
-      floatingActionButton: Container(
+      floatingActionButton: Provider.of<AuthService>(context).isAuthenticated ? Container(
         decoration: BoxDecoration(
           gradient: AppThemeDark.primaryGradient,
           shape: BoxShape.circle,
@@ -313,7 +315,7 @@ class _PagesScreenState extends State<PagesScreen> {
           elevation: 0,
           child: const Icon(Icons.add_rounded, color: Colors.white, size: 32),
         ),
-      ),
+      ) : null,
     );
   }
 }

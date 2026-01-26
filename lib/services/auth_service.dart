@@ -5,11 +5,14 @@ class AuthService extends ChangeNotifier {
   String? _token;
   String? _refreshToken;
   Map<String, dynamic>? _user;
+  bool _isGuest = false;
 
   String? get token => _token;
   String? get refreshToken => _refreshToken;
   Map<String, dynamic>? get user => _user;
   bool get isAuthenticated => _token != null;
+  bool get isGuest => _isGuest;
+  bool get isGuestOrAuthenticated => isAuthenticated || isGuest;
 
   // Ensure _id and id are always set (backend might send userId only)
   void _normalizeUserIds() {
@@ -73,7 +76,7 @@ class AuthService extends ChangeNotifier {
   }
 
   // التسجيل
-  Future<bool> register({
+  Future<Map<String, dynamic>?> register({
     required String username,
     String? firstName,
     String? lastName,
@@ -92,8 +95,10 @@ class AuthService extends ChangeNotifier {
       _user = responseData['user'];
 
       // Store the auth code in user data
+      String? authCode;
       if (_user != null && responseData.containsKey('authCode')) {
-        _user!['authCode'] = responseData['authCode'];
+        authCode = responseData['authCode'];
+        _user!['authCode'] = authCode;
       }
 
       _normalizeUserIds();
@@ -104,12 +109,15 @@ class AuthService extends ChangeNotifier {
           await ApiService.saveRefreshToken(_refreshToken!);
         }
         notifyListeners();
-        return true;
+        return {
+          'success': true,
+          'authCode': authCode,
+        };
       }
-      return false;
+      return null;
     } catch (e) {
       print('Register error: $e');
-      return false;
+      return null;
     }
   }
 
@@ -117,8 +125,22 @@ class AuthService extends ChangeNotifier {
   Future<void> logout() async {
     _token = null;
     _user = null;
+    _isGuest = false;
     await ApiService.deleteToken();
     notifyListeners();
+  }
+
+  // وضع الضيف
+  void enableGuestMode() {
+    _isGuest = true;
+    _token = null;
+    _user = null;
+    notifyListeners();
+  }
+
+  // التحقق من إمكانية التفاعل (للضيوف والمستخدمين المسجلين)
+  bool canInteract() {
+    return isAuthenticated;
   }
 
   // تحميل Token من التخزين المحلي

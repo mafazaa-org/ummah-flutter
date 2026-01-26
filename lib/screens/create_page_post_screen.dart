@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
 import 'package:provider/provider.dart';
@@ -106,7 +107,7 @@ class _CreatePagePostScreenState extends State<CreatePagePostScreen> {
         });
 
         final uploadResponse = await dio.post(
-          'http://localhost:3000/api/posts/upload',
+          'http://192.168.1.15:3000/api/posts/upload',
           data: formData,
           options: Options(
             headers: {
@@ -117,7 +118,10 @@ class _CreatePagePostScreenState extends State<CreatePagePostScreen> {
 
         if (uploadResponse.data['files'] != null) {
           uploadedUrls = (uploadResponse.data['files'] as List)
-              .map((f) => 'http://localhost:3000${f['url']}' as String)
+              .map((f) {
+                final baseUrl = kIsWeb ? 'http://localhost:3000' : 'http://192.168.1.15:3000';
+                return '$baseUrl${f['url']}' as String;
+              })
               .toList();
         }
       }

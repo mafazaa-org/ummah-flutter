@@ -1,13 +1,20 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ApiService {
   // غيّر هذا إلى رابط الباك إند الخاص بك
+  // للويب: http://localhost:3000/api
   // للأندرويد Emulator: http://10.0.2.2:3000/api
   // للاي فون Simulator: http://localhost:3000/api
   // للأجهزة الحقيقية: استخدم IP الكمبيوتر على الشبكة
-  static const String baseUrl = 'http://192.168.1.15:3000/api';
+  static String get baseUrl {
+    if (kIsWeb) {
+      return 'http://localhost:3000/api';
+    }
+    return 'http://192.168.1.15:3000/api';
+  }
   
   // الحصول على Token من التخزين المحلي
   static Future<String?> getToken() async {
@@ -66,29 +73,39 @@ class ApiService {
         final data = json.decode(response.body);
         return _normalizeIds(data);
       } else if (response.statusCode == 401) {
-        // Token expired, try to refresh
-        try {
-          final refreshToken = await getRefreshToken();
-          if (refreshToken != null) {
-            await ApiService.refreshToken(refreshToken);
-            // Retry the request with new token
-            final newToken = await getToken();
-            final retryResponse = await http.get(
-              Uri.parse('$baseUrl$endpoint'),
-              headers: {
-                'Content-Type': 'application/json',
-                if (newToken != null) 'Authorization': 'Bearer $newToken',
-              },
-            );
-            if (retryResponse.statusCode == 200) {
-              final data = json.decode(retryResponse.body);
-              return _normalizeIds(data);
+        // Token expired, try to refresh only if we have a token
+        final currentToken = await getToken();
+        if (currentToken != null) {
+          // User was authenticated, try to refresh
+          try {
+            final refreshToken = await getRefreshToken();
+            if (refreshToken != null) {
+              await ApiService.refreshToken(refreshToken);
+              // Retry the request with new token
+              final newToken = await getToken();
+              final retryResponse = await http.get(
+                Uri.parse('$baseUrl$endpoint'),
+                headers: {
+                  'Content-Type': 'application/json',
+                  if (newToken != null) 'Authorization': 'Bearer $newToken',
+                },
+              );
+              if (retryResponse.statusCode == 200) {
+                final data = json.decode(retryResponse.body);
+                return _normalizeIds(data);
+              }
             }
+          } catch (e) {
+            print('Token refresh failed: $e');
           }
-        } catch (e) {
-          print('Token refresh failed: $e');
+          throw Exception('انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى');
+        } else {
+          // Guest user, 401 is expected for some endpoints, just throw the error without session message
+          final errorBody = response.body.isNotEmpty 
+              ? json.decode(response.body) 
+              : {};
+          throw Exception(errorBody['message'] ?? 'HTTP Error: ${response.statusCode}');
         }
-        throw Exception('انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى');
       } else {
         throw Exception('HTTP Error: ${response.statusCode}');
       }

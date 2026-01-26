@@ -71,8 +71,10 @@ class _SplashScreenDarkState extends State<SplashScreenDark>
           MaterialPageRoute(builder: (_) => const MainScreenDark()),
         );
       } else {
+        // تفعيل وضع الضيف للمستخدمين غير المسجلين
+        authService.enableGuestMode();
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const LoginScreenDark()),
+          MaterialPageRoute(builder: (_) => const MainScreenDark()),
         );
       }
     } catch (e) {
