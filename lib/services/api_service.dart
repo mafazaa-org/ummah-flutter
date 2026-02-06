@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class ApiService {
   // غيّر هذا إلى رابط الباك إند الخاص بك
@@ -9,7 +10,15 @@ class ApiService {
   // للأندرويد Emulator: http://10.0.2.2:3000/api
   // للاي فون Simulator: http://localhost:3000/api
   // للأجهزة الحقيقية: استخدم IP الكمبيوتر على الشبكة
+  // أو استخدم ملف .env وأضف BASE_URL=your_url
   static String get baseUrl {
+    // Try to get baseUrl from .env file first
+    final envBaseUrl = dotenv.env['BASE_URL'];
+    if (envBaseUrl != null && envBaseUrl.isNotEmpty) {
+      return envBaseUrl;
+    }
+
+    // Fallback to default values if .env doesn't exist or BASE_URL is not set
     if (kIsWeb) {
       return 'http://localhost:3000/api';
     }

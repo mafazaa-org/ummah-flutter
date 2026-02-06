@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'services/auth_service.dart';
 import 'screens/calculator_screen.dart';
 import 'theme/app_theme_dark.dart';
@@ -26,6 +27,20 @@ void main() async {
 
   // Initialize app with token loading
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Load .env file if it exists (optional, won't throw error if file doesn't exist)
+  try {
+    await dotenv.load(fileName: ".env");
+    if (kDebugMode) {
+      print(
+          'Loaded .env file. BASE_URL: ${dotenv.env['BASE_URL'] ?? 'not set'}');
+    }
+  } catch (e) {
+    if (kDebugMode) {
+      print('.env file not found or error loading it: $e');
+      print('Using default baseUrl values');
+    }
+  }
 
   final authService = AuthService();
   await authService.loadFromStorage();
@@ -44,7 +59,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-        title: 'أمة واحدة',
+      title: 'الآلة الحاسبة',
         debugShowCheckedModeBanner: false,
         theme: AppThemeDark.theme, // Using the new dark theme
         themeMode: ThemeMode.dark, // Always dark mode
